@@ -1,0 +1,110 @@
+const express = require('express');
+const cors = require('cors');
+const bodyParser = require('body-parser');
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+const { addSolution, checkSolutionExists, getAllSolutions } = require('../db/db');
+
+// 确保数据库已经初始化
+require('../db/init');
+
+const app = express();
+const port = process.env.PORT || 5000;
+
+// 中间件
+app.use(cors());
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
+
+// 创建上传文件夹
+const uploadsDir = path.join(__dirname, '../uploads');
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
+// 配置文件存储
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, uploadsDir);
+  },
+  filename: (req, file, cb) => {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    const ext = path.extname(file.originalname);
+    cb(null, file.fieldname + '-' + uniqueSuffix + ext);
+  },
+});
+
+const upload = multer({ storage });
+
+// 提供静态文件访问
+app.use('/uploads', express.static(uploadsDir));
+
+// 根路径处理
+app.get('/', (req, res) => {
+  res.json({ message: '索马立方体解法记录系统API服务器正在运行' });
+});
+
+// API 路由
+app.get('/api/solutions', async (req, res) => {
+  try {
+    const solutions = await getAllSolutions();
+    res.json(solutions);
+  } catch (error) {
+    console.error('获取解法失败:', error);
+    res.status(500).json({ message: '获取解法失败', error: error.message });
+  }
+});
+
+// 上传解法和图片
+app.post('/api/solutions', upload.fields([
+  { name: 'frontImage', maxCount: 1 },
+  { name: 'backImage', maxCount: 1 }
+]), async (req, res) => {
+  try {
+    const { lPosition, tPosition, threeClawPosition, threeBlockPosition } = req.body;
+
+    // 验证必填字段
+    if (!lPosition || !tPosition || !threeClawPosition || !threeBlockPosition) {
+      return res.status(400).json({ message: '所有坐标字段都是必填的' });
+    }
+
+    const solution = {
+      lPosition,
+      tPosition,
+      threeClawPosition,
+      threeBlockPosition,
+      frontImage: req.files.frontImage ? `/uploads/${req.files.frontImage[0].filename}` : null,
+      backImage: req.files.backImage ? `/uploads/${req.files.backImage[0].filename}` : null
+    };
+
+    // 检查是否已存在
+    const exists = await checkSolutionExists(solution);
+    if (exists) {
+      // 如果上传了图片但解法已存在，删除上传的图片
+      if (solution.frontImage) {
+        fs.unlinkSync(path.join(__dirname, '..', solution.frontImage));
+      }
+      if (solution.backImage) {
+        fs.unlinkSync(path.join(__dirname, '..', solution.backImage));
+      }
+
+      return res.status(409).json({ message: '该解法已存在' });
+    }
+
+    // 添加解法
+    const result = await addSolution(solution);
+    res.status(201).json(result);
+  } catch (error) {
+    console.error('添加解法失败:', error);
+    res.status(500).json({ message: '添加解法失败', error: error.message });
+  }
+});
+
+// 启动服务器
+app.listen(port, '0.0.0.0', () => {
+  console.log(`服务器运行在端口 ${port}`);
+  console.log(`您可以通过以下地址访问：`);
+  console.log(`- 本机访问：http://localhost:${port}`);
+  console.log(`- 局域网访问：http://<本机IP地址>:${port}`);
+}); 
