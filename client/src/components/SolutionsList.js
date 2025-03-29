@@ -1,7 +1,24 @@
-import React from 'react';
-import { Row, Col, Card, Spinner } from 'react-bootstrap';
+import React, { useState } from 'react';
+import { Row, Col, Card, Spinner, Button, Table, Pagination } from 'react-bootstrap';
+import axios from 'axios';
+import './SolutionsList.css';
 
-const SolutionsList = ({ solutions, loading }) => {
+const SolutionsList = ({ solutions, loading, onDelete }) => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+
+  const handleDelete = async (id) => {
+    if (window.confirm('确定要删除这个解法吗？此操作不可恢复。')) {
+      try {
+        await axios.delete(`/api/solutions/${id}`);
+        onDelete(id);
+      } catch (error) {
+        console.error('删除解法失败:', error);
+        alert('删除解法失败，请重试');
+      }
+    }
+  };
+
   if (loading) {
     return (
       <div className="text-center p-5">
@@ -21,51 +38,111 @@ const SolutionsList = ({ solutions, loading }) => {
     );
   }
 
+  // 计算分页
+  const totalPages = Math.ceil(solutions.length / itemsPerPage);
+  const indexOfLastItem = currentPage * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentItems = solutions.slice(indexOfFirstItem, indexOfLastItem);
+
+  // 生成分页项
+  const paginationItems = [];
+  for (let number = 1; number <= totalPages; number++) {
+    paginationItems.push(
+      <Pagination.Item
+        key={number}
+        active={number === currentPage}
+        onClick={() => setCurrentPage(number)}
+      >
+        {number}
+      </Pagination.Item>
+    );
+  }
+
   return (
-    <Row>
-      {solutions.map((solution) => (
-        <Col key={solution.id} md={6} lg={4} xl={3}>
-          <Card className="solution-card">
-            <Card.Body>
-              <Card.Title className="mb-3">解法 #{solution.id}</Card.Title>
-              
-              <div className="mb-3">
-                <p className="mb-1"><strong>L型组件：</strong> <span className="coordinates-display">{solution.l_position}</span></p>
-                <p className="mb-1"><strong>T型组件：</strong> <span className="coordinates-display">{solution.t_position}</span></p>
-                <p className="mb-1"><strong>三爪型组件：</strong> <span className="coordinates-display">{solution.threeclaw_position}</span></p>
-                <p className="mb-1"><strong>三块型组件：</strong> <span className="coordinates-display">{solution.threeblock_position}</span></p>
+    <div className="solutions-list">
+      {currentItems.map((solution) => (
+        <Card key={solution.id} className="solution-card mb-3">
+          <Card.Body>
+            <div className="d-flex justify-content-between align-items-start mb-3">
+              <Card.Title className="mb-0">解法 #{solution.display_order}</Card.Title>
+              <Button 
+                variant="outline-danger" 
+                size="sm"
+                onClick={() => handleDelete(solution.id)}
+              >
+                删除
+              </Button>
+            </div>
+            
+            <Table responsive bordered size="sm" className="coordinates-table">
+              <thead>
+                <tr>
+                  <th>L型组件</th>
+                  <th>T型组件</th>
+                  <th>三爪型组件</th>
+                  <th>三块型组件</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>{solution.l_position}</td>
+                  <td>{solution.t_position}</td>
+                  <td>{solution.threeclaw_position}</td>
+                  <td>{solution.threeblock_position}</td>
+                </tr>
+              </tbody>
+            </Table>
+
+            {(solution.front_image || solution.back_image) && (
+              <div className="solution-images">
+                <Row>
+                  {solution.front_image && (
+                    <Col xs={6}>
+                      <div className="image-container">
+                        <p className="image-label">正面图</p>
+                        <img 
+                          src={solution.front_image} 
+                          alt="正面图" 
+                          className="solution-image" 
+                        />
+                      </div>
+                    </Col>
+                  )}
+                  {solution.back_image && (
+                    <Col xs={6}>
+                      <div className="image-container">
+                        <p className="image-label">反面图</p>
+                        <img 
+                          src={solution.back_image} 
+                          alt="反面图" 
+                          className="solution-image" 
+                        />
+                      </div>
+                    </Col>
+                  )}
+                </Row>
               </div>
-              
-              {solution.front_image && (
-                <div className="mb-2">
-                  <p className="mb-1"><strong>正面图：</strong></p>
-                  <img 
-                    src={solution.front_image} 
-                    alt="正面图" 
-                    className="solution-image img-thumbnail" 
-                  />
-                </div>
-              )}
-              
-              {solution.back_image && (
-                <div>
-                  <p className="mb-1"><strong>反面图：</strong></p>
-                  <img 
-                    src={solution.back_image} 
-                    alt="反面图" 
-                    className="solution-image img-thumbnail" 
-                  />
-                </div>
-              )}
-              
-              <div className="text-muted mt-3 small">
-                添加于：{new Date(solution.created_at).toLocaleString('zh-CN')}
-              </div>
-            </Card.Body>
-          </Card>
-        </Col>
+            )}
+            
+            <div className="text-muted mt-2 small">
+              添加于：{new Date(solution.created_at).toLocaleString('zh-CN')}
+            </div>
+          </Card.Body>
+        </Card>
       ))}
-    </Row>
+
+      {totalPages > 1 && (
+        <div className="d-flex justify-content-center mt-4">
+          <Pagination>
+            <Pagination.First onClick={() => setCurrentPage(1)} disabled={currentPage === 1} />
+            <Pagination.Prev onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1} />
+            {paginationItems}
+            <Pagination.Next onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages} />
+            <Pagination.Last onClick={() => setCurrentPage(totalPages)} disabled={currentPage === totalPages} />
+          </Pagination>
+        </div>
+      )}
+    </div>
   );
 };
 

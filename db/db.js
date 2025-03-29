@@ -1,15 +1,62 @@
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
-const dbPath = path.resolve(__dirname, 'somacube.db');
 
-// 创建数据库连接
+// 获取数据库连接
 const getDbConnection = () => {
-  return new sqlite3.Database(dbPath, (err) => {
-    if (err) {
-      console.error('连接数据库时出错:', err.message);
-    } else {
-      console.log('已连接到SQLite数据库');
-    }
+  return new sqlite3.Database(path.resolve(__dirname, 'somacube.db'));
+};
+
+// 获取最大显示序号
+const getMaxDisplayOrder = () => {
+  return new Promise((resolve, reject) => {
+    const db = getDbConnection();
+    db.get('SELECT MAX(display_order) as maxOrder FROM solutions', [], (err, row) => {
+      db.close();
+      if (err) {
+        reject(err);
+      } else {
+        resolve(row.maxOrder || 0);
+      }
+    });
+  });
+};
+
+// 重新排序所有解法
+const reorderSolutions = () => {
+  return new Promise((resolve, reject) => {
+    const db = getDbConnection();
+    db.serialize(() => {
+      db.run('BEGIN TRANSACTION');
+      
+      // 获取所有解法并按创建时间排序
+      db.all('SELECT id FROM solutions ORDER BY created_at ASC', [], (err, rows) => {
+        if (err) {
+          db.run('ROLLBACK');
+          db.close();
+          reject(err);
+          return;
+        }
+        
+        // 更新每个解法的显示序号
+        let order = 1;
+        const stmt = db.prepare('UPDATE solutions SET display_order = ? WHERE id = ?');
+        
+        rows.forEach(row => {
+          stmt.run(order++, row.id);
+        });
+        
+        stmt.finalize();
+        
+        db.run('COMMIT', err => {
+          db.close();
+          if (err) {
+            reject(err);
+          } else {
+            resolve();
+          }
+        });
+      });
+    });
   });
 };
 
@@ -54,7 +101,7 @@ const checkSolutionExists = (solution) => {
         if (err) {
           reject(err);
         } else {
-          resolve(!!row); // 如果找到行，返回true，否则返回false
+          resolve(!!row);
         }
       }
     );
@@ -78,8 +125,44 @@ const getAllSolutions = () => {
   });
 };
 
+// 获取单个解法
+const getSolutionById = (id) => {
+  return new Promise((resolve, reject) => {
+    const db = getDbConnection();
+    
+    db.get('SELECT * FROM solutions WHERE id = ?', [id], (err, row) => {
+      db.close();
+      
+      if (err) {
+        reject(err);
+      } else {
+        resolve(row);
+      }
+    });
+  });
+};
+
+// 删除解法
+const deleteSolution = (id) => {
+  return new Promise((resolve, reject) => {
+    const db = getDbConnection();
+    
+    db.run('DELETE FROM solutions WHERE id = ?', [id], function(err) {
+      db.close();
+      
+      if (err) {
+        reject(err);
+      } else {
+        resolve({ id });
+      }
+    });
+  });
+};
+
 module.exports = {
   addSolution,
   checkSolutionExists,
   getAllSolutions,
+  getSolutionById,
+  deleteSolution,
 }; 

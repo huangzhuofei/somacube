@@ -4,7 +4,7 @@ const bodyParser = require('body-parser');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const { addSolution, checkSolutionExists, getAllSolutions } = require('../db/db');
+const { addSolution, checkSolutionExists, getAllSolutions, deleteSolution, getSolutionById } = require('../db/db');
 
 // 确保数据库已经初始化
 require('../db/init');
@@ -98,6 +98,40 @@ app.post('/api/solutions', upload.fields([
   } catch (error) {
     console.error('添加解法失败:', error);
     res.status(500).json({ message: '添加解法失败', error: error.message });
+  }
+});
+
+// 删除解法
+app.delete('/api/solutions/:id', async (req, res) => {
+  try {
+    const solutionId = req.params.id;
+    
+    // 获取解法信息以删除相关图片
+    const solution = await getSolutionById(solutionId);
+    if (solution) {
+      // 删除图片文件
+      if (solution.front_image) {
+        const frontImagePath = path.join(__dirname, '..', solution.front_image);
+        if (fs.existsSync(frontImagePath)) {
+          fs.unlinkSync(frontImagePath);
+        }
+      }
+      if (solution.back_image) {
+        const backImagePath = path.join(__dirname, '..', solution.back_image);
+        if (fs.existsSync(backImagePath)) {
+          fs.unlinkSync(backImagePath);
+        }
+      }
+      
+      // 从数据库中删除
+      await deleteSolution(solutionId);
+      res.json({ message: '解法删除成功' });
+    } else {
+      res.status(404).json({ message: '未找到该解法' });
+    }
+  } catch (error) {
+    console.error('删除解法失败:', error);
+    res.status(500).json({ message: '删除解法失败', error: error.message });
   }
 });
 
