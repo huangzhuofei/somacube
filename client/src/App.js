@@ -49,7 +49,10 @@ function App() {
       return true;
     } catch (err) {
       if (err.response && err.response.status === 409) {
-        setError('该解法已存在，不能重复添加');
+        const duplicateData = err.response.data;
+        // 关闭添加表单模态框，确保错误提示可见
+        setShowForm(false);
+        setError(`该解法已存在（解法 #${duplicateData.duplicateSolutionNumber}），不能重复添加`);
       } else {
         setError('添加解法失败，请稍后重试');
         console.error('添加解法失败:', err);

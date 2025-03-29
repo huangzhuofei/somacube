@@ -92,7 +92,7 @@ const checkSolutionExists = (solution) => {
     const { lPosition, tPosition, threeClawPosition, threeBlockPosition } = solution;
     
     db.get(
-      `SELECT id FROM solutions 
+      `SELECT * FROM solutions 
        WHERE l_position = ? AND t_position = ? AND threeclaw_position = ? AND threeblock_position = ?`,
       [lPosition, tPosition, threeClawPosition, threeBlockPosition],
       (err, row) => {
@@ -101,7 +101,7 @@ const checkSolutionExists = (solution) => {
         if (err) {
           reject(err);
         } else {
-          resolve(!!row);
+          resolve(row || null);
         }
       }
     );

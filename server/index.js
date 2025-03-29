@@ -79,8 +79,8 @@ app.post('/api/solutions', upload.fields([
     };
 
     // 检查是否已存在
-    const exists = await checkSolutionExists(solution);
-    if (exists) {
+    const existingSolution = await checkSolutionExists(solution);
+    if (existingSolution) {
       // 如果上传了图片但解法已存在，删除上传的图片
       if (solution.frontImage) {
         fs.unlinkSync(path.join(__dirname, '..', solution.frontImage));
@@ -89,7 +89,16 @@ app.post('/api/solutions', upload.fields([
         fs.unlinkSync(path.join(__dirname, '..', solution.backImage));
       }
 
-      return res.status(409).json({ message: '该解法已存在' });
+      // 获取所有解法以计算重复解法的编号
+      const allSolutions = await getAllSolutions();
+      const duplicateIndex = allSolutions.findIndex(s => s.id === existingSolution.id);
+      const solutionNumber = allSolutions.length - duplicateIndex;
+
+      return res.status(409).json({ 
+        message: '该解法已存在', 
+        duplicateSolutionNumber: solutionNumber,
+        duplicateSolution: existingSolution 
+      });
     }
 
     // 添加解法

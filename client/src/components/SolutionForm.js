@@ -235,7 +235,6 @@ const SolutionForm = ({ onSubmit }) => {
               name="lPosition"
               value={formData.lPosition}
               onChange={handleInputChange}
-              placeholder="000"
               isInvalid={!!formErrors.lPosition}
               disabled={submitting}
               maxLength={3}
@@ -255,7 +254,6 @@ const SolutionForm = ({ onSubmit }) => {
               name="tPosition"
               value={formData.tPosition}
               onChange={handleInputChange}
-              placeholder="010"
               isInvalid={!!formErrors.tPosition}
               disabled={submitting}
               maxLength={3}
@@ -275,7 +273,6 @@ const SolutionForm = ({ onSubmit }) => {
               name="threeClawPosition"
               value={formData.threeClawPosition}
               onChange={handleInputChange}
-              placeholder="022"
               isInvalid={!!formErrors.threeClawPosition}
               disabled={submitting}
               maxLength={3}
@@ -295,7 +292,6 @@ const SolutionForm = ({ onSubmit }) => {
               name="threeBlockPosition"
               value={formData.threeBlockPosition}
               onChange={handleInputChange}
-              placeholder="201"
               isInvalid={!!formErrors.threeBlockPosition}
               disabled={submitting}
               maxLength={3}

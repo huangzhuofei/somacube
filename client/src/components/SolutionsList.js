@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Row, Col, Card, Spinner, Button, Table, Pagination } from 'react-bootstrap';
+import { Row, Col, Card, Spinner, Button, Table, Pagination, Form } from 'react-bootstrap';
 import axios from 'axios';
 import './SolutionsList.css';
 
 const SolutionsList = ({ solutions, loading, onDelete }) => {
   const [currentPage, setCurrentPage] = useState(1);
+  const [showImagesMap, setShowImagesMap] = useState({});
   const itemsPerPage = 10;
 
   const handleDelete = async (id) => {
@@ -17,6 +18,13 @@ const SolutionsList = ({ solutions, loading, onDelete }) => {
         alert('删除解法失败，请重试');
       }
     }
+  };
+
+  const toggleImages = (id) => {
+    setShowImagesMap(prev => ({
+      ...prev,
+      [id]: !prev[id]
+    }));
   };
 
   if (loading) {
@@ -63,17 +71,29 @@ const SolutionsList = ({ solutions, loading, onDelete }) => {
       {currentItems.map((solution, index) => (
         <Card key={solution.id} className="solution-card mb-3">
           <Card.Body>
-            <div className="d-flex justify-content-between align-items-start mb-3">
+            <div className="d-flex justify-content-between align-items-center mb-3">
               <Card.Title className="mb-0">
                 解法 #{solutions.length - (indexOfFirstItem + index)}
               </Card.Title>
-              <Button 
-                variant="outline-danger" 
-                size="sm"
-                onClick={() => handleDelete(solution.id)}
-              >
-                删除
-              </Button>
+              <div className="d-flex align-items-center gap-2">
+                {(solution.front_image || solution.back_image) && (
+                  <Form.Check
+                    type="switch"
+                    id={`image-switch-${solution.id}`}
+                    label="显示图片"
+                    checked={showImagesMap[solution.id] || false}
+                    onChange={() => toggleImages(solution.id)}
+                    className="me-2"
+                  />
+                )}
+                <Button 
+                  variant="outline-danger" 
+                  size="sm"
+                  onClick={() => handleDelete(solution.id)}
+                >
+                  删除
+                </Button>
+              </div>
             </div>
             
             <Table responsive bordered size="sm" className="coordinates-table">
@@ -95,7 +115,7 @@ const SolutionsList = ({ solutions, loading, onDelete }) => {
               </tbody>
             </Table>
 
-            {(solution.front_image || solution.back_image) && (
+            {(solution.front_image || solution.back_image) && showImagesMap[solution.id] && (
               <div className="solution-images">
                 <Row>
                   {solution.front_image && (
