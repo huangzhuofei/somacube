@@ -60,11 +60,13 @@ const SolutionsList = ({ solutions, loading, onDelete }) => {
 
   return (
     <div className="solutions-list">
-      {currentItems.map((solution) => (
+      {currentItems.map((solution, index) => (
         <Card key={solution.id} className="solution-card mb-3">
           <Card.Body>
             <div className="d-flex justify-content-between align-items-start mb-3">
-              <Card.Title className="mb-0">解法 #{solution.display_order}</Card.Title>
+              <Card.Title className="mb-0">
+                解法 #{solutions.length - (indexOfFirstItem + index)}
+              </Card.Title>
               <Button 
                 variant="outline-danger" 
                 size="sm"
