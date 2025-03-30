@@ -1,0 +1,65 @@
+.solutions-list {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.solution-card {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.coordinates-table {
+  margin-bottom: 1rem;
+  background-color: #fff;
+}
+
+.coordinates-table th {
+  background-color: #f8f9fa;
+  text-align: center;
+  font-weight: 600;
+  padding: 0.5rem;
+}
+
+.coordinates-table td {
+  text-align: center;
+  padding: 0.5rem;
+}
+
+.solution-images {
+  margin-top: 1rem;
+}
+
+.image-container {
+  text-align: center;
+}
+
+.image-label {
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  color: #666;
+}
+
+.solution-image {
+  max-width: 100%;
+  height: 150px;
+  object-fit: contain;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  padding: 4px;
+  background-color: #fff;
+}
+
+/* 移动设备适配 */
+@media (max-width: 576px) {
+  .solution-image {
+    height: 100px;
+  }
+  
+  .coordinates-table {
+    font-size: 0.875rem;
+  }
+  
+  .coordinates-table th,
+  .coordinates-table td {
+    padding: 0.25rem;
+  }
+} 
