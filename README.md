@@ -52,6 +52,59 @@ npm run client
 
 4. 打开浏览器访问 http://localhost:3000
 
+## Docker部署说明
+
+### 前提条件
+
+1. 在Windows上安装Docker Desktop
+   - 访问 [Docker Desktop官网](https://www.docker.com/products/docker-desktop/)
+   - 下载并安装Docker Desktop for Windows
+   - 安装完成后启动Docker Desktop
+
+### 部署步骤
+
+1. 克隆或下载本项目到本地
+
+2. 打开命令提示符或PowerShell，进入项目根目录
+
+3. 构建并启动容器
+   ```
+   docker-compose up -d
+   ```
+
+4. 等待构建和启动完成后，访问应用
+   - 前端: http://localhost
+   - 后端API: http://localhost:5000
+
+### 数据持久化
+
+- 数据库文件存储在宿主机的`db`目录
+- 上传的图片存储在宿主机的`uploads`目录
+- 这些目录通过卷挂载保持数据持久化
+
+### 常用命令
+
+- 查看运行中的容器
+  ```
+  docker ps
+  ```
+
+- 查看容器日志
+  ```
+  docker logs somacube-backend
+  docker logs somacube-frontend
+  ```
+
+- 停止并移除容器
+  ```
+  docker-compose down
+  ```
+
+- 重新构建并启动容器
+  ```
+  docker-compose up -d --build
+  ```
+
 ## 使用说明
 
 ### 添加新解法

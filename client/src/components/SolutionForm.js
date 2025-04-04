@@ -2,12 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { Form, Button, Row, Col } from 'react-bootstrap';
 import './SolutionForm.css';
 
-const SolutionForm = ({ onSubmit }) => {
+const SolutionForm = ({ onSubmit, initialData = null, isEditing = false }) => {
   const [formData, setFormData] = useState({
-    lPosition: '',
-    tPosition: '',
-    threeClawPosition: '',
-    threeBlockPosition: '',
+    lPosition: initialData?.lPosition || '',
+    tPosition: initialData?.tPosition || '',
+    threeClawPosition: initialData?.threeClawPosition || '',
+    threeBlockPosition: initialData?.threeBlockPosition || '',
+    lDirection: initialData?.lDirection || 'X', // 默认X方向
     frontImage: null,
     backImage: null
   });
@@ -19,6 +20,21 @@ const SolutionForm = ({ onSubmit }) => {
   const [formErrors, setFormErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+
+  // 初始化表单数据
+  useEffect(() => {
+    if (initialData) {
+      setFormData({
+        lPosition: initialData.lPosition || '',
+        tPosition: initialData.tPosition || '',
+        threeClawPosition: initialData.threeClawPosition || '',
+        threeBlockPosition: initialData.threeBlockPosition || '',
+        lDirection: initialData.lDirection || 'X',
+        frontImage: null,
+        backImage: null
+      });
+    }
+  }, [initialData]);
 
   // 检测是否为移动设备
   useEffect(() => {
@@ -99,6 +115,11 @@ const SolutionForm = ({ onSubmit }) => {
       }
     });
     
+    // 特殊验证L型组件在坐标为000时必须指定方向
+    if (formData.lPosition === '000' && !formData.lDirection) {
+      errors.lDirection = '当L型组件坐标为000时，必须指定长边方向';
+    }
+    
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -114,7 +135,14 @@ const SolutionForm = ({ onSubmit }) => {
     setSubmitting(true);
     
     const submitData = new FormData();
-    submitData.append('lPosition', formData.lPosition);
+    
+    // 对于L型组件，如果坐标是000，则附加方向信息
+    if (formData.lPosition === '000') {
+      submitData.append('lPosition', formData.lPosition + formData.lDirection);
+    } else {
+      submitData.append('lPosition', formData.lPosition);
+    }
+    
     submitData.append('tPosition', formData.tPosition);
     submitData.append('threeClawPosition', formData.threeClawPosition);
     submitData.append('threeBlockPosition', formData.threeBlockPosition);
@@ -137,6 +165,7 @@ const SolutionForm = ({ onSubmit }) => {
           tPosition: '',
           threeClawPosition: '',
           threeBlockPosition: '',
+          lDirection: 'X',
           frontImage: null,
           backImage: null
         });
@@ -246,6 +275,28 @@ const SolutionForm = ({ onSubmit }) => {
           </Form.Group>
         </Col>
         
+        {/* L型组件方向选择，仅在坐标为000时显示 */}
+        {formData.lPosition === '000' && (
+          <Col xs={6} className="mb-2">
+            <Form.Group>
+              <Form.Label>长边方向 <span className="text-danger">*</span></Form.Label>
+              <Form.Select
+                name="lDirection"
+                value={formData.lDirection}
+                onChange={handleInputChange}
+                isInvalid={!!formErrors.lDirection}
+                disabled={submitting}
+              >
+                <option value="X">X轴</option>
+                <option value="Y">Y轴</option>
+              </Form.Select>
+              <Form.Control.Feedback type="invalid">
+                {formErrors.lDirection}
+              </Form.Control.Feedback>
+            </Form.Group>
+          </Col>
+        )}
+        
         <Col xs={6} className="mb-2">
           <Form.Group>
             <Form.Label>T型组件 <span className="text-danger">*</span></Form.Label>
@@ -313,14 +364,13 @@ const SolutionForm = ({ onSubmit }) => {
         {renderImageButtons('backImage', '反面图片')}
       </Row>
 
-      <div className="d-grid">
+      <div className="mt-3 d-flex justify-content-end">
         <Button 
-          variant="primary" 
           type="submit" 
+          variant="primary" 
           disabled={submitting}
-          size="lg"
         >
-          {submitting ? '提交中...' : '添加解法'}
+          {submitting ? '提交中...' : (isEditing ? '更新解法' : '添加解法')}
         </Button>
       </div>
     </Form>

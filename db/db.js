@@ -91,10 +91,15 @@ const checkSolutionExists = (solution) => {
     
     const { lPosition, tPosition, threeClawPosition, threeBlockPosition } = solution;
     
+    // 处理L型组件坐标，对于000XY情况需要特殊处理
+    const lPositionQuery = lPosition.startsWith('000') && lPosition.length === 4 
+      ? lPosition 
+      : lPosition;
+    
     db.get(
       `SELECT * FROM solutions 
        WHERE l_position = ? AND t_position = ? AND threeclaw_position = ? AND threeblock_position = ?`,
-      [lPosition, tPosition, threeClawPosition, threeBlockPosition],
+      [lPositionQuery, tPosition, threeClawPosition, threeBlockPosition],
       (err, row) => {
         db.close();
         
@@ -159,10 +164,38 @@ const deleteSolution = (id) => {
   });
 };
 
+// 更新解法
+const updateSolution = (id, solution) => {
+  return new Promise((resolve, reject) => {
+    const db = getDbConnection();
+    
+    const { lPosition, tPosition, threeClawPosition, threeBlockPosition, frontImage, backImage } = solution;
+    
+    db.run(
+      `UPDATE solutions 
+       SET l_position = ?, t_position = ?, threeclaw_position = ?, threeblock_position = ?, 
+           front_image = COALESCE(?, front_image), back_image = COALESCE(?, back_image)
+       WHERE id = ?`,
+      [lPosition, tPosition, threeClawPosition, threeBlockPosition, 
+       frontImage || null, backImage || null, id],
+      function(err) {
+        db.close();
+        
+        if (err) {
+          reject(err);
+        } else {
+          resolve({ id, ...solution });
+        }
+      }
+    );
+  });
+};
+
 module.exports = {
   addSolution,
   checkSolutionExists,
   getAllSolutions,
   getSolutionById,
   deleteSolution,
+  updateSolution,
 }; 

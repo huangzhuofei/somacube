@@ -4,7 +4,7 @@ const bodyParser = require('body-parser');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const { addSolution, checkSolutionExists, getAllSolutions, deleteSolution, getSolutionById } = require('../db/db');
+const { addSolution, checkSolutionExists, getAllSolutions, deleteSolution, getSolutionById, updateSolution } = require('../db/db');
 
 // 确保数据库已经初始化
 require('../db/init');
@@ -69,6 +69,26 @@ app.post('/api/solutions', upload.fields([
       return res.status(400).json({ message: '所有坐标字段都是必填的' });
     }
 
+    // 验证L型组件坐标为000时必须包含方向
+    if (lPosition.startsWith('000') && (lPosition.length !== 4 || (lPosition[3] !== 'X' && lPosition[3] !== 'Y'))) {
+      return res.status(400).json({ message: 'L型组件坐标为000时必须指定X或Y方向' });
+    }
+
+    // 验证坐标格式
+    const validateCoordinate = (coord) => {
+      // 对于L型组件坐标为000的特殊情况
+      if (coord === lPosition && lPosition.startsWith('000') && lPosition.length === 4) {
+        return true;
+      }
+      // 标准坐标格式验证
+      return /^[0-2][0-2][0-2]$/.test(coord);
+    };
+
+    if (!validateCoordinate(lPosition) || !validateCoordinate(tPosition) || 
+        !validateCoordinate(threeClawPosition) || !validateCoordinate(threeBlockPosition)) {
+      return res.status(400).json({ message: '坐标格式不正确，应为3位数字（每位0-2）' });
+    }
+
     const solution = {
       lPosition,
       tPosition,
@@ -107,6 +127,80 @@ app.post('/api/solutions', upload.fields([
   } catch (error) {
     console.error('添加解法失败:', error);
     res.status(500).json({ message: '添加解法失败', error: error.message });
+  }
+});
+
+// 更新解法
+app.put('/api/solutions/:id', upload.fields([
+  { name: 'frontImage', maxCount: 1 },
+  { name: 'backImage', maxCount: 1 }
+]), async (req, res) => {
+  try {
+    const solutionId = req.params.id;
+    const { lPosition, tPosition, threeClawPosition, threeBlockPosition } = req.body;
+
+    // 验证必填字段
+    if (!lPosition || !tPosition || !threeClawPosition || !threeBlockPosition) {
+      return res.status(400).json({ message: '所有坐标字段都是必填的' });
+    }
+
+    // 验证L型组件坐标为000时必须包含方向
+    if (lPosition.startsWith('000') && (lPosition.length !== 4 || (lPosition[3] !== 'X' && lPosition[3] !== 'Y'))) {
+      return res.status(400).json({ message: 'L型组件坐标为000时必须指定X或Y方向' });
+    }
+
+    // 验证坐标格式
+    const validateCoordinate = (coord) => {
+      // 对于L型组件坐标为000的特殊情况
+      if (coord === lPosition && lPosition.startsWith('000') && lPosition.length === 4) {
+        return true;
+      }
+      // 标准坐标格式验证
+      return /^[0-2][0-2][0-2]$/.test(coord);
+    };
+
+    if (!validateCoordinate(lPosition) || !validateCoordinate(tPosition) || 
+        !validateCoordinate(threeClawPosition) || !validateCoordinate(threeBlockPosition)) {
+      return res.status(400).json({ message: '坐标格式不正确，应为3位数字（每位0-2）' });
+    }
+
+    // 获取当前解法信息
+    const existingSolution = await getSolutionById(solutionId);
+    if (!existingSolution) {
+      return res.status(404).json({ message: '未找到该解法' });
+    }
+
+    // 准备更新数据
+    const updateData = {
+      lPosition,
+      tPosition,
+      threeClawPosition,
+      threeBlockPosition,
+      frontImage: req.files.frontImage ? `/uploads/${req.files.frontImage[0].filename}` : null,
+      backImage: req.files.backImage ? `/uploads/${req.files.backImage[0].filename}` : null
+    };
+
+    // 如果上传了新图片，删除旧图片
+    if (updateData.frontImage && existingSolution.front_image) {
+      const oldFrontImagePath = path.join(__dirname, '..', existingSolution.front_image);
+      if (fs.existsSync(oldFrontImagePath)) {
+        fs.unlinkSync(oldFrontImagePath);
+      }
+    }
+
+    if (updateData.backImage && existingSolution.back_image) {
+      const oldBackImagePath = path.join(__dirname, '..', existingSolution.back_image);
+      if (fs.existsSync(oldBackImagePath)) {
+        fs.unlinkSync(oldBackImagePath);
+      }
+    }
+
+    // 更新解法
+    const result = await updateSolution(solutionId, updateData);
+    res.json(result);
+  } catch (error) {
+    console.error('更新解法失败:', error);
+    res.status(500).json({ message: '更新解法失败', error: error.message });
   }
 });
 

@@ -3,7 +3,7 @@ import { Row, Col, Card, Spinner, Button, Table, Pagination, Form } from 'react-
 import axios from 'axios';
 import './SolutionsList.css';
 
-const SolutionsList = ({ solutions, loading, onDelete }) => {
+const SolutionsList = ({ solutions, loading, onDelete, onEdit }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [showImagesMap, setShowImagesMap] = useState({});
   const itemsPerPage = 10;
@@ -25,6 +25,15 @@ const SolutionsList = ({ solutions, loading, onDelete }) => {
       ...prev,
       [id]: !prev[id]
     }));
+  };
+
+  // 格式化L型组件坐标显示，处理000X/000Y的情况
+  const formatLPosition = (position) => {
+    if (position && position.startsWith('000') && position.length === 4) {
+      const direction = position[3];
+      return `000 (长边在${direction === 'X' ? 'X轴' : 'Y轴'})`;
+    }
+    return position;
   };
 
   if (loading) {
@@ -87,6 +96,14 @@ const SolutionsList = ({ solutions, loading, onDelete }) => {
                   />
                 )}
                 <Button 
+                  variant="outline-primary" 
+                  size="sm"
+                  onClick={() => onEdit(solution)}
+                  className="me-2"
+                >
+                  修改
+                </Button>
+                <Button 
                   variant="outline-danger" 
                   size="sm"
                   onClick={() => handleDelete(solution.id)}
@@ -107,7 +124,7 @@ const SolutionsList = ({ solutions, loading, onDelete }) => {
               </thead>
               <tbody>
                 <tr>
-                  <td>{solution.l_position}</td>
+                  <td>{formatLPosition(solution.l_position)}</td>
                   <td>{solution.t_position}</td>
                   <td>{solution.threeclaw_position}</td>
                   <td>{solution.threeblock_position}</td>

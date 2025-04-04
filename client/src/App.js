@@ -11,6 +11,8 @@ function App() {
   const [successMessage, setSuccessMessage] = useState('');
   const [showRules, setShowRules] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [showEditForm, setShowEditForm] = useState(false);
+  const [currentSolution, setCurrentSolution] = useState(null);
 
   // 获取所有解法
   const fetchSolutions = async () => {
@@ -76,6 +78,54 @@ function App() {
     }, 5000);
   };
 
+  // 打开编辑表单
+  const handleEditClick = (solution) => {
+    // 处理L型组件坐标中可能包含的方向信息
+    let lPosition = solution.l_position;
+    let lDirection = 'X'; // 默认X方向
+    
+    if (lPosition && lPosition.startsWith('000') && lPosition.length === 4) {
+      lDirection = lPosition[3]; // 获取方向信息 'X' 或 'Y'
+      lPosition = '000'; // 保留纯坐标部分
+    }
+    
+    setCurrentSolution({
+      ...solution,
+      l_position: lPosition,
+      l_position_direction: lDirection
+    });
+    
+    setShowEditForm(true);
+  };
+
+  // 处理解法更新
+  const handleUpdateSolution = async (formData) => {
+    try {
+      await axios.put(`/api/solutions/${currentSolution.id}`, formData);
+      setSuccessMessage('解法更新成功！');
+      setShowEditForm(false);
+      
+      // 清除成功消息
+      setTimeout(() => {
+        setSuccessMessage('');
+      }, 5000);
+      
+      // 刷新解法列表
+      fetchSolutions();
+      return true;
+    } catch (err) {
+      setError('更新解法失败，请稍后重试');
+      console.error('更新解法失败:', err);
+      
+      // 清除错误消息
+      setTimeout(() => {
+        setError('');
+      }, 5000);
+      
+      return false;
+    }
+  };
+
   return (
     <div className="app">
       <header className="app-header text-center">
@@ -111,6 +161,7 @@ function App() {
               solutions={solutions} 
               loading={loading} 
               onDelete={handleDelete}
+              onEdit={handleEditClick}
             />
           </Col>
         </Row>
@@ -158,6 +209,29 @@ function App() {
         </Modal.Header>
         <Modal.Body>
           <SolutionForm onSubmit={handleAddSolution} />
+        </Modal.Body>
+      </Modal>
+
+      {/* 编辑解法模态框 */}
+      <Modal show={showEditForm} onHide={() => setShowEditForm(false)} size="lg">
+        <Modal.Header closeButton>
+          <Modal.Title>编辑解法</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {currentSolution && (
+            <SolutionForm 
+              onSubmit={handleUpdateSolution} 
+              initialData={{
+                lPosition: currentSolution.l_position,
+                tPosition: currentSolution.t_position,
+                threeClawPosition: currentSolution.threeclaw_position,
+                threeBlockPosition: currentSolution.threeblock_position,
+                lDirection: currentSolution.l_position === '000' ? 
+                  (currentSolution.l_position_direction || 'X') : 'X'
+              }}
+              isEditing={true}
+            />
+          )}
         </Modal.Body>
       </Modal>
     </div>
