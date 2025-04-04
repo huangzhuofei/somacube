@@ -9,6 +9,7 @@ const SolutionForm = ({ onSubmit, initialData = null, isEditing = false }) => {
     threeClawPosition: initialData?.threeClawPosition || '',
     threeBlockPosition: initialData?.threeBlockPosition || '',
     lDirection: initialData?.lDirection || 'X', // 默认X方向
+    note: initialData?.note || '',
     frontImage: null,
     backImage: null
   });
@@ -30,6 +31,7 @@ const SolutionForm = ({ onSubmit, initialData = null, isEditing = false }) => {
         threeClawPosition: initialData.threeClawPosition || '',
         threeBlockPosition: initialData.threeBlockPosition || '',
         lDirection: initialData.lDirection || 'X',
+        note: initialData.note || '',
         frontImage: null,
         backImage: null
       });
@@ -146,6 +148,7 @@ const SolutionForm = ({ onSubmit, initialData = null, isEditing = false }) => {
     submitData.append('tPosition', formData.tPosition);
     submitData.append('threeClawPosition', formData.threeClawPosition);
     submitData.append('threeBlockPosition', formData.threeBlockPosition);
+    submitData.append('note', formData.note || '');
     
     if (formData.frontImage) {
       submitData.append('frontImage', formData.frontImage);
@@ -166,6 +169,7 @@ const SolutionForm = ({ onSubmit, initialData = null, isEditing = false }) => {
           threeClawPosition: '',
           threeBlockPosition: '',
           lDirection: 'X',
+          note: '',
           frontImage: null,
           backImage: null
         });

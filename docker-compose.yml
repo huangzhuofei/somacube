@@ -1,0 +1,21 @@
+version: '3'
+
+services:
+  backend:
+    build: .
+    container_name: somacube-backend
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./db:/app/db
+    restart: unless-stopped
+
+  frontend:
+    build: ./client
+    container_name: somacube-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped 

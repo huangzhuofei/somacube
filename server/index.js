@@ -62,7 +62,7 @@ app.post('/api/solutions', upload.fields([
   { name: 'backImage', maxCount: 1 }
 ]), async (req, res) => {
   try {
-    const { lPosition, tPosition, threeClawPosition, threeBlockPosition } = req.body;
+    const { lPosition, tPosition, threeClawPosition, threeBlockPosition, note } = req.body;
 
     // 验证必填字段
     if (!lPosition || !tPosition || !threeClawPosition || !threeBlockPosition) {
@@ -94,8 +94,9 @@ app.post('/api/solutions', upload.fields([
       tPosition,
       threeClawPosition,
       threeBlockPosition,
-      frontImage: req.files.frontImage ? `/uploads/${req.files.frontImage[0].filename}` : null,
-      backImage: req.files.backImage ? `/uploads/${req.files.backImage[0].filename}` : null
+      note: note || '',
+      frontImage: req.files && req.files.frontImage ? `/uploads/${req.files.frontImage[0].filename}` : null,
+      backImage: req.files && req.files.backImage ? `/uploads/${req.files.backImage[0].filename}` : null
     };
 
     // 检查是否已存在
@@ -137,7 +138,7 @@ app.put('/api/solutions/:id', upload.fields([
 ]), async (req, res) => {
   try {
     const solutionId = req.params.id;
-    const { lPosition, tPosition, threeClawPosition, threeBlockPosition } = req.body;
+    const { lPosition, tPosition, threeClawPosition, threeBlockPosition, note } = req.body;
 
     // 验证必填字段
     if (!lPosition || !tPosition || !threeClawPosition || !threeBlockPosition) {
@@ -170,28 +171,75 @@ app.put('/api/solutions/:id', upload.fields([
       return res.status(404).json({ message: '未找到该解法' });
     }
 
+    // 检查更新后的解法是否与其他解法重复
+    const solution = {
+      lPosition,
+      tPosition,
+      threeClawPosition,
+      threeBlockPosition
+    };
+
+    const duplicateSolution = await checkSolutionExists(solution);
+    if (duplicateSolution && duplicateSolution.id !== parseInt(solutionId)) {
+      // 获取所有解法以计算重复解法的编号
+      const allSolutions = await getAllSolutions();
+      const duplicateIndex = allSolutions.findIndex(s => s.id === duplicateSolution.id);
+      const solutionNumber = allSolutions.length - duplicateIndex;
+
+      // 如果上传了新图片，需要删除这些临时文件
+      if (req.files && req.files.frontImage) {
+        try {
+          fs.unlinkSync(path.join(__dirname, '..', `/uploads/${req.files.frontImage[0].filename}`));
+        } catch (err) {
+          console.error('删除重复解法的前面图片失败:', err);
+        }
+      }
+      if (req.files && req.files.backImage) {
+        try {
+          fs.unlinkSync(path.join(__dirname, '..', `/uploads/${req.files.backImage[0].filename}`));
+        } catch (err) {
+          console.error('删除重复解法的背面图片失败:', err);
+        }
+      }
+
+      return res.status(409).json({ 
+        message: '修改后的解法已存在', 
+        duplicateSolutionNumber: solutionNumber,
+        duplicateSolution: duplicateSolution 
+      });
+    }
+
     // 准备更新数据
     const updateData = {
       lPosition,
       tPosition,
       threeClawPosition,
       threeBlockPosition,
-      frontImage: req.files.frontImage ? `/uploads/${req.files.frontImage[0].filename}` : null,
-      backImage: req.files.backImage ? `/uploads/${req.files.backImage[0].filename}` : null
+      note: note || '',
+      frontImage: req.files && req.files.frontImage ? `/uploads/${req.files.frontImage[0].filename}` : null,
+      backImage: req.files && req.files.backImage ? `/uploads/${req.files.backImage[0].filename}` : null
     };
 
     // 如果上传了新图片，删除旧图片
     if (updateData.frontImage && existingSolution.front_image) {
-      const oldFrontImagePath = path.join(__dirname, '..', existingSolution.front_image);
-      if (fs.existsSync(oldFrontImagePath)) {
-        fs.unlinkSync(oldFrontImagePath);
+      try {
+        const oldFrontImagePath = path.join(__dirname, '..', existingSolution.front_image);
+        if (fs.existsSync(oldFrontImagePath)) {
+          fs.unlinkSync(oldFrontImagePath);
+        }
+      } catch (err) {
+        console.error('删除旧的前面图片失败:', err);
       }
     }
 
     if (updateData.backImage && existingSolution.back_image) {
-      const oldBackImagePath = path.join(__dirname, '..', existingSolution.back_image);
-      if (fs.existsSync(oldBackImagePath)) {
-        fs.unlinkSync(oldBackImagePath);
+      try {
+        const oldBackImagePath = path.join(__dirname, '..', existingSolution.back_image);
+        if (fs.existsSync(oldBackImagePath)) {
+          fs.unlinkSync(oldBackImagePath);
+        }
+      } catch (err) {
+        console.error('删除旧的背面图片失败:', err);
       }
     }
 

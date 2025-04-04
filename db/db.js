@@ -65,12 +65,12 @@ const addSolution = (solution) => {
   return new Promise((resolve, reject) => {
     const db = getDbConnection();
     
-    const { lPosition, tPosition, threeClawPosition, threeBlockPosition, frontImage, backImage } = solution;
+    const { lPosition, tPosition, threeClawPosition, threeBlockPosition, frontImage, backImage, note } = solution;
     
     db.run(
-      `INSERT INTO solutions (l_position, t_position, threeclaw_position, threeblock_position, front_image, back_image) 
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      [lPosition, tPosition, threeClawPosition, threeBlockPosition, frontImage || null, backImage || null],
+      `INSERT INTO solutions (l_position, t_position, threeclaw_position, threeblock_position, front_image, back_image, note) 
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [lPosition, tPosition, threeClawPosition, threeBlockPosition, frontImage || null, backImage || null, note || null],
       function(err) {
         db.close();
         
@@ -169,15 +169,16 @@ const updateSolution = (id, solution) => {
   return new Promise((resolve, reject) => {
     const db = getDbConnection();
     
-    const { lPosition, tPosition, threeClawPosition, threeBlockPosition, frontImage, backImage } = solution;
+    const { lPosition, tPosition, threeClawPosition, threeBlockPosition, frontImage, backImage, note } = solution;
     
     db.run(
       `UPDATE solutions 
        SET l_position = ?, t_position = ?, threeclaw_position = ?, threeblock_position = ?, 
-           front_image = COALESCE(?, front_image), back_image = COALESCE(?, back_image)
+           front_image = COALESCE(?, front_image), back_image = COALESCE(?, back_image),
+           note = ?
        WHERE id = ?`,
       [lPosition, tPosition, threeClawPosition, threeBlockPosition, 
-       frontImage || null, backImage || null, id],
+       frontImage || null, backImage || null, note || '', id],
       function(err) {
         db.close();
         

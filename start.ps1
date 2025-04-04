@@ -1,0 +1,1 @@
+Start-Process -WindowStyle Hidden -WorkingDirectory "C:\Users\huangzhuofei\Documents\proj\SoMaCube" -FilePath "npm" -ArgumentList "run dev-all"

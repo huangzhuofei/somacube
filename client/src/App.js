@@ -114,8 +114,15 @@ function App() {
       fetchSolutions();
       return true;
     } catch (err) {
-      setError('更新解法失败，请稍后重试');
-      console.error('更新解法失败:', err);
+      if (err.response && err.response.status === 409) {
+        const duplicateData = err.response.data;
+        // 关闭编辑表单模态框，确保错误提示可见
+        setShowEditForm(false);
+        setError(`修改后的解法与已有解法重复（解法 #${duplicateData.duplicateSolutionNumber}），不能重复添加`);
+      } else {
+        setError('更新解法失败，请稍后重试');
+        console.error('更新解法失败:', err);
+      }
       
       // 清除错误消息
       setTimeout(() => {
@@ -226,6 +233,7 @@ function App() {
                 tPosition: currentSolution.t_position,
                 threeClawPosition: currentSolution.threeclaw_position,
                 threeBlockPosition: currentSolution.threeblock_position,
+                note: currentSolution.note || '',
                 lDirection: currentSolution.l_position === '000' ? 
                   (currentSolution.l_position_direction || 'X') : 'X'
               }}
