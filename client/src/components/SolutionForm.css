@@ -109,6 +109,19 @@
   border-color: #dc3545;
 }
 
+.solution-note {
+  resize: vertical;
+  min-height: 80px;
+  background-color: #fff;
+  border-color: #ced4da;
+  font-size: 0.9rem;
+}
+
+.solution-note:focus {
+  border-color: #80bdff;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
 /* 移动设备适配 */
 @media (max-width: 576px) {
   .coordinate-input {
@@ -131,5 +144,10 @@
 
   .image-preview {
     height: 150px;
+  }
+
+  .solution-note {
+    min-height: 60px;
+    font-size: 0.85rem;
   }
 } 

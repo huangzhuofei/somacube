@@ -363,6 +363,25 @@ const SolutionForm = ({ onSubmit, initialData = null, isEditing = false }) => {
         所有坐标均为3位数字，每位范围0-2
       </Form.Text>
 
+      {/* 备注输入 */}
+      <Row className="mb-3">
+        <Col xs={12}>
+          <Form.Group>
+            <Form.Label>备注</Form.Label>
+            <Form.Control
+              as="textarea"
+              name="note"
+              value={formData.note}
+              onChange={handleInputChange}
+              disabled={submitting}
+              placeholder="可选：添加解法相关备注或说明"
+              rows={3}
+              className="solution-note"
+            />
+          </Form.Group>
+        </Col>
+      </Row>
+
       <Row className="image-inputs">
         {renderImageButtons('frontImage', '正面图片')}
         {renderImageButtons('backImage', '反面图片')}

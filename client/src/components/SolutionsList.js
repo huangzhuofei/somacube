@@ -163,8 +163,16 @@ const SolutionsList = ({ solutions, loading, onDelete, onEdit }) => {
               </div>
             )}
             
-            <div className="text-muted mt-2 small">
-              添加于：{new Date(solution.created_at).toLocaleString('zh-CN')}
+            <div className="text-muted mt-2 small solution-footer">
+              <div className="d-flex flex-wrap justify-content-between align-items-center">
+                <div className="solution-date">添加于：{new Date(solution.created_at).toLocaleString('zh-CN')}</div>
+                {solution.note && (
+                  <div className="note-container ms-auto">
+                    <span className="note-label">备注：</span>
+                    <span className="note-content">{solution.note}</span>
+                  </div>
+                )}
+              </div>
             </div>
           </Card.Body>
         </Card>

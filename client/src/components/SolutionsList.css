@@ -48,6 +48,28 @@
   background-color: #fff;
 }
 
+.note-content {
+  max-width: 60%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-style: italic;
+}
+
+.solution-footer {
+  margin-top: 10px;
+}
+
+.note-container {
+  margin-top: 4px;
+  max-width: 70%;
+}
+
+.note-label {
+  font-weight: 600;
+  margin-right: 4px;
+}
+
 /* 移动设备适配 */
 @media (max-width: 576px) {
   .solution-image {
@@ -61,5 +83,9 @@
   .coordinates-table th,
   .coordinates-table td {
     padding: 0.25rem;
+  }
+
+  .note-content {
+    max-width: 50%;
   }
 } 
