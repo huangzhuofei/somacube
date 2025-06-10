@@ -62,7 +62,7 @@ app.post('/api/solutions', upload.fields([
   { name: 'backImage', maxCount: 1 }
 ]), async (req, res) => {
   try {
-    const { lPosition, tPosition, threeClawPosition, threeBlockPosition, note } = req.body;
+    const { lPosition, tPosition, t_protrusion_position, threeClawPosition, threeBlockPosition, note } = req.body;
 
     // 验证必填字段
     if (!lPosition || !tPosition || !threeClawPosition || !threeBlockPosition) {
@@ -89,9 +89,15 @@ app.post('/api/solutions', upload.fields([
       return res.status(400).json({ message: '坐标格式不正确，应为3位数字（每位0-2）' });
     }
 
+    // 如果提供了T型突起点坐标，验证其格式
+    if (t_protrusion_position && !validateCoordinate(t_protrusion_position)) {
+      return res.status(400).json({ message: 'T型突起点坐标格式不正确，应为3位数字（每位0-2）' });
+    }
+
     const solution = {
       lPosition,
       tPosition,
+      t_protrusion_position,
       threeClawPosition,
       threeBlockPosition,
       note: note || '',
@@ -138,7 +144,7 @@ app.put('/api/solutions/:id', upload.fields([
 ]), async (req, res) => {
   try {
     const solutionId = req.params.id;
-    const { lPosition, tPosition, threeClawPosition, threeBlockPosition, note } = req.body;
+    const { lPosition, tPosition, t_protrusion_position, threeClawPosition, threeBlockPosition, note } = req.body;
 
     // 验证必填字段
     if (!lPosition || !tPosition || !threeClawPosition || !threeBlockPosition) {
@@ -175,6 +181,7 @@ app.put('/api/solutions/:id', upload.fields([
     const solution = {
       lPosition,
       tPosition,
+      t_protrusion_position,
       threeClawPosition,
       threeBlockPosition
     };
@@ -213,6 +220,7 @@ app.put('/api/solutions/:id', upload.fields([
     const updateData = {
       lPosition,
       tPosition,
+      t_protrusion_position,
       threeClawPosition,
       threeBlockPosition,
       note: note || '',

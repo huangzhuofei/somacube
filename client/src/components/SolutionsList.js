@@ -116,16 +116,18 @@ const SolutionsList = ({ solutions, loading, onDelete, onEdit }) => {
             <Table responsive bordered size="sm" className="coordinates-table">
               <thead>
                 <tr>
-                  <th>L型组件</th>
-                  <th>T型组件</th>
-                  <th>三爪型组件</th>
-                  <th>三块型组件</th>
+                  <th>L型拐点</th>
+                  <th>T型中点</th>
+                  <th>T型突起</th>
+                  <th>三爪中点</th>
+                  <th>三块拐点</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>{formatLPosition(solution.l_position)}</td>
                   <td>{solution.t_position}</td>
+                  <td>{solution.t_protrusion_position || '-'}</td>
                   <td>{solution.threeclaw_position}</td>
                   <td>{solution.threeblock_position}</td>
                 </tr>

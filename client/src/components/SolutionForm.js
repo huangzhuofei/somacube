@@ -6,6 +6,7 @@ const SolutionForm = ({ onSubmit, initialData = null, isEditing = false }) => {
   const [formData, setFormData] = useState({
     lPosition: initialData?.lPosition || '',
     tPosition: initialData?.tPosition || '',
+    tProtrusionPosition: initialData?.tProtrusionPosition || '',
     threeClawPosition: initialData?.threeClawPosition || '',
     threeBlockPosition: initialData?.threeBlockPosition || '',
     lDirection: initialData?.lDirection || 'X', // 默认X方向
@@ -28,6 +29,7 @@ const SolutionForm = ({ onSubmit, initialData = null, isEditing = false }) => {
       setFormData({
         lPosition: initialData.lPosition || '',
         tPosition: initialData.tPosition || '',
+        tProtrusionPosition: initialData.tProtrusionPosition || '',
         threeClawPosition: initialData.threeClawPosition || '',
         threeBlockPosition: initialData.threeBlockPosition || '',
         lDirection: initialData.lDirection || 'X',
@@ -103,10 +105,11 @@ const SolutionForm = ({ onSubmit, initialData = null, isEditing = false }) => {
   const validateForm = () => {
     const errors = {};
     const fields = [
-      { name: 'lPosition', label: 'L型组件' },
-      { name: 'tPosition', label: 'T型组件' },
-      { name: 'threeClawPosition', label: '三爪型组件' },
-      { name: 'threeBlockPosition', label: '三块型组件' }
+      { name: 'lPosition', label: 'L型拐点' },
+      { name: 'tPosition', label: 'T型中点' },
+      { name: 'tProtrusionPosition', label: 'T型突起' },
+      { name: 'threeClawPosition', label: '三爪中点' },
+      { name: 'threeBlockPosition', label: '三块拐点' }
     ];
     
     fields.forEach(field => {
@@ -146,6 +149,7 @@ const SolutionForm = ({ onSubmit, initialData = null, isEditing = false }) => {
     }
     
     submitData.append('tPosition', formData.tPosition);
+    submitData.append('t_protrusion_position', formData.tProtrusionPosition);
     submitData.append('threeClawPosition', formData.threeClawPosition);
     submitData.append('threeBlockPosition', formData.threeBlockPosition);
     submitData.append('note', formData.note || '');
@@ -166,6 +170,7 @@ const SolutionForm = ({ onSubmit, initialData = null, isEditing = false }) => {
         setFormData({
           lPosition: '',
           tPosition: '',
+          tProtrusionPosition: '',
           threeClawPosition: '',
           threeBlockPosition: '',
           lDirection: 'X',
@@ -262,7 +267,7 @@ const SolutionForm = ({ onSubmit, initialData = null, isEditing = false }) => {
       <Row className="coordinate-inputs">
         <Col xs={6} className="mb-2">
           <Form.Group>
-            <Form.Label>L型组件 <span className="text-danger">*</span></Form.Label>
+            <Form.Label>L型拐点 <span className="text-danger">*</span></Form.Label>
             <Form.Control
               type="text"
               name="lPosition"
@@ -303,7 +308,7 @@ const SolutionForm = ({ onSubmit, initialData = null, isEditing = false }) => {
         
         <Col xs={6} className="mb-2">
           <Form.Group>
-            <Form.Label>T型组件 <span className="text-danger">*</span></Form.Label>
+            <Form.Label>T型中点 <span className="text-danger">*</span></Form.Label>
             <Form.Control
               type="text"
               name="tPosition"
@@ -322,7 +327,26 @@ const SolutionForm = ({ onSubmit, initialData = null, isEditing = false }) => {
         
         <Col xs={6} className="mb-2">
           <Form.Group>
-            <Form.Label>三爪型组件 <span className="text-danger">*</span></Form.Label>
+            <Form.Label>T型突起</Form.Label>
+            <Form.Control
+              type="text"
+              name="tProtrusionPosition"
+              value={formData.tProtrusionPosition}
+              onChange={handleInputChange}
+              isInvalid={!!formErrors.tProtrusionPosition}
+              disabled={submitting}
+              maxLength={3}
+              className="coordinate-input"
+            />
+            <Form.Control.Feedback type="invalid">
+              {formErrors.tProtrusionPosition}
+            </Form.Control.Feedback>
+          </Form.Group>
+        </Col>
+        
+        <Col xs={6} className="mb-2">
+          <Form.Group>
+            <Form.Label>三爪中点 <span className="text-danger">*</span></Form.Label>
             <Form.Control
               type="text"
               name="threeClawPosition"
@@ -341,7 +365,7 @@ const SolutionForm = ({ onSubmit, initialData = null, isEditing = false }) => {
         
         <Col xs={6} className="mb-2">
           <Form.Group>
-            <Form.Label>三块型组件 <span className="text-danger">*</span></Form.Label>
+            <Form.Label>三块拐点 <span className="text-danger">*</span></Form.Label>
             <Form.Control
               type="text"
               name="threeBlockPosition"

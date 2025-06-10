@@ -199,11 +199,11 @@ function App() {
             </ul>
           </div>
           <div className="placement-rules">
-            <h4>L型组件的摆放规则</h4>
+            <h4>L型拐点的摆放规则</h4>
             <ul>
-              <li>规则1：如果L型组件的拐点在A类点，将其置于原点（0,0,0），且整体位于XY平面</li>
-              <li>规则2：如果L型组件的拐点位于B类点，将拐点放在（1,0,0），短边放在（2,0,0）</li>
-              <li>规则3：如果L型组件的拐点位于C类点，将拐点放在（1,1,0），短边放在（2,1,0）</li>
+              <li>规则1：如果L型拐点的拐点在A类点，将其置于原点（0,0,0），且整体位于XY平面</li>
+              <li>规则2：如果L型拐点的拐点位于B类点，将拐点放在（1,0,0），短边放在（2,0,0）</li>
+              <li>规则3：如果L型拐点的拐点位于C类点，将拐点放在（1,1,0），短边放在（2,1,0）</li>
             </ul>
           </div>
         </Modal.Body>
@@ -231,6 +231,7 @@ function App() {
               initialData={{
                 lPosition: currentSolution.l_position,
                 tPosition: currentSolution.t_position,
+                tProtrusionPosition: currentSolution.t_protrusion_position,
                 threeClawPosition: currentSolution.threeclaw_position,
                 threeBlockPosition: currentSolution.threeblock_position,
                 note: currentSolution.note || '',
