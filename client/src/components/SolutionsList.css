@@ -88,4 +88,24 @@
   .note-content {
     max-width: 50%;
   }
+}
+
+@media (max-width: 600px) {
+  .solution-title h3 {
+    font-size: 1.1rem;
+  }
+  .d-color-indicator {
+    width: 18px !important;
+    height: 18px !important;
+  }
+  .coordinates-table th, .coordinates-table td {
+    font-size: 0.85rem;
+    padding: 0.25rem 0.3rem;
+  }
+  .solution-card {
+    font-size: 0.95rem;
+  }
+  .note-label, .note-content {
+    font-size: 0.85rem;
+  }
 } 

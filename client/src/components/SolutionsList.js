@@ -30,8 +30,7 @@ const SolutionsList = ({ solutions, loading, onDelete, onEdit }) => {
   // 格式化L型组件坐标显示，处理000X/000Y的情况
   const formatLPosition = (position) => {
     if (position && position.startsWith('000') && position.length === 4) {
-      const direction = position[3];
-      return `000 (长边在${direction === 'X' ? 'X轴' : 'Y轴'})`;
+      return position;
     }
     return position;
   };
@@ -82,8 +81,28 @@ const SolutionsList = ({ solutions, loading, onDelete, onEdit }) => {
           <Card.Body>
             <div className="d-flex justify-content-between align-items-center mb-3">
               <Card.Title className="mb-0">
-                解法 #{solutions.length - (indexOfFirstItem + index)}
-                {solution.d_color && `    D点颜色：${solution.d_color}`}
+                <div className="solution-title d-flex align-items-center">
+                  <h3 className="mb-0">解法 #{solutions.length - (indexOfFirstItem + index)}</h3>
+                  {solution.d_color && (
+                    <div className="d-color-indicator ms-3" style={{
+                      backgroundColor: {
+                        '红': '#ff0000',
+                        '橙': '#fa8c16',
+                        '黄': '#fadb14',
+                        '绿': '#52c41a',
+                        '青': '#13c2c2',
+                        '蓝': '#1890ff',
+                        '紫': '#722ed1'
+                      }[solution.d_color],
+                      width: '24px',
+                      height: '24px',
+                      borderRadius: '4px',
+                      display: 'inline-block',
+                      boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                      border: '1px solid rgba(0,0,0,0.1)'
+                    }} title={`D点颜色：${solution.d_color}`} />
+                  )}
+                </div>
               </Card.Title>
               <div className="d-flex align-items-center gap-2">
                 {(solution.front_image || solution.back_image) && (
