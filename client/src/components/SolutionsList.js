@@ -83,6 +83,7 @@ const SolutionsList = ({ solutions, loading, onDelete, onEdit }) => {
             <div className="d-flex justify-content-between align-items-center mb-3">
               <Card.Title className="mb-0">
                 解法 #{solutions.length - (indexOfFirstItem + index)}
+                {solution.d_color && `    D点颜色：${solution.d_color}`}
               </Card.Title>
               <div className="d-flex align-items-center gap-2">
                 {(solution.front_image || solution.back_image) && (

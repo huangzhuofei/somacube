@@ -91,8 +91,9 @@ function App() {
     
     setCurrentSolution({
       ...solution,
-      l_position: lPosition,
-      l_position_direction: lDirection
+      lPosition: lPosition,
+      lDirection: lDirection,
+      dColor: solution.d_color || ''
     });
     
     setShowEditForm(true);
@@ -229,14 +230,14 @@ function App() {
             <SolutionForm 
               onSubmit={handleUpdateSolution} 
               initialData={{
-                lPosition: currentSolution.l_position,
+                lPosition: currentSolution.lPosition,
                 tPosition: currentSolution.t_position,
                 tProtrusionPosition: currentSolution.t_protrusion_position,
                 threeClawPosition: currentSolution.threeclaw_position,
                 threeBlockPosition: currentSolution.threeblock_position,
                 note: currentSolution.note || '',
-                lDirection: currentSolution.l_position === '000' ? 
-                  (currentSolution.l_position_direction || 'X') : 'X'
+                lDirection: currentSolution.lDirection,
+                dColor: currentSolution.dColor
               }}
               isEditing={true}
             />

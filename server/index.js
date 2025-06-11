@@ -62,7 +62,7 @@ app.post('/api/solutions', upload.fields([
   { name: 'backImage', maxCount: 1 }
 ]), async (req, res) => {
   try {
-    const { lPosition, tPosition, t_protrusion_position, threeClawPosition, threeBlockPosition, note } = req.body;
+    const { lPosition, tPosition, t_protrusion_position, threeClawPosition, threeBlockPosition, note, dColor } = req.body;
 
     // 验证必填字段
     if (!lPosition || !tPosition || !threeClawPosition || !threeBlockPosition) {
@@ -101,6 +101,7 @@ app.post('/api/solutions', upload.fields([
       threeClawPosition,
       threeBlockPosition,
       note: note || '',
+      dColor: dColor || null,
       frontImage: req.files && req.files.frontImage ? `/uploads/${req.files.frontImage[0].filename}` : null,
       backImage: req.files && req.files.backImage ? `/uploads/${req.files.backImage[0].filename}` : null
     };
@@ -144,7 +145,7 @@ app.put('/api/solutions/:id', upload.fields([
 ]), async (req, res) => {
   try {
     const solutionId = req.params.id;
-    const { lPosition, tPosition, t_protrusion_position, threeClawPosition, threeBlockPosition, note } = req.body;
+    const { lPosition, tPosition, t_protrusion_position, threeClawPosition, threeBlockPosition, note, dColor } = req.body;
 
     // 验证必填字段
     if (!lPosition || !tPosition || !threeClawPosition || !threeBlockPosition) {
@@ -183,7 +184,8 @@ app.put('/api/solutions/:id', upload.fields([
       tPosition,
       t_protrusion_position,
       threeClawPosition,
-      threeBlockPosition
+      threeBlockPosition,
+      dColor: dColor || null
     };
 
     const duplicateSolution = await checkSolutionExists(solution);
@@ -224,6 +226,7 @@ app.put('/api/solutions/:id', upload.fields([
       threeClawPosition,
       threeBlockPosition,
       note: note || '',
+      dColor: dColor || null,
       frontImage: req.files && req.files.frontImage ? `/uploads/${req.files.frontImage[0].filename}` : null,
       backImage: req.files && req.files.backImage ? `/uploads/${req.files.backImage[0].filename}` : null
     };

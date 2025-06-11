@@ -12,7 +12,8 @@ const SolutionForm = ({ onSubmit, initialData = null, isEditing = false }) => {
     lDirection: initialData?.lDirection || 'X', // 默认X方向
     note: initialData?.note || '',
     frontImage: null,
-    backImage: null
+    backImage: null,
+    dColor: initialData?.dColor || ''
   });
   
   const [previews, setPreviews] = useState({
@@ -35,7 +36,8 @@ const SolutionForm = ({ onSubmit, initialData = null, isEditing = false }) => {
         lDirection: initialData.lDirection || 'X',
         note: initialData.note || '',
         frontImage: null,
-        backImage: null
+        backImage: null,
+        dColor: initialData.dColor || ''
       });
     }
   }, [initialData]);
@@ -52,8 +54,12 @@ const SolutionForm = ({ onSubmit, initialData = null, isEditing = false }) => {
 
   // 验证坐标格式
   const validateCoordinate = (value) => {
-    const regex = /^[0-2][0-2][0-2]$/;
-    return regex.test(value);
+    // 对于L型组件坐标为000的特殊情况
+    if (value === formData.lPosition && formData.lPosition === '000') {
+      return true;
+    }
+    // 标准坐标格式验证
+    return /^[0-2][0-2][0-2]$/.test(value);
   };
 
   // 处理输入变化
@@ -153,6 +159,7 @@ const SolutionForm = ({ onSubmit, initialData = null, isEditing = false }) => {
     submitData.append('threeClawPosition', formData.threeClawPosition);
     submitData.append('threeBlockPosition', formData.threeBlockPosition);
     submitData.append('note', formData.note || '');
+    submitData.append('dColor', formData.dColor || '');
     
     if (formData.frontImage) {
       submitData.append('frontImage', formData.frontImage);
@@ -176,7 +183,8 @@ const SolutionForm = ({ onSubmit, initialData = null, isEditing = false }) => {
           lDirection: 'X',
           note: '',
           frontImage: null,
-          backImage: null
+          backImage: null,
+          dColor: ''
         });
         
         // 清除预览
@@ -402,6 +410,29 @@ const SolutionForm = ({ onSubmit, initialData = null, isEditing = false }) => {
               rows={3}
               className="solution-note"
             />
+          </Form.Group>
+        </Col>
+      </Row>
+
+      <Row className="mb-3">
+        <Col xs={12}>
+          <Form.Group>
+            <Form.Label>D点颜色</Form.Label>
+            <Form.Select
+              name="dColor"
+              value={formData.dColor}
+              onChange={handleInputChange}
+              disabled={submitting}
+            >
+              <option value="">（可选）请选择</option>
+              <option value="红">红</option>
+              <option value="橙">橙</option>
+              <option value="黄">黄</option>
+              <option value="绿">绿</option>
+              <option value="青">青</option>
+              <option value="蓝">蓝</option>
+              <option value="紫">紫</option>
+            </Form.Select>
           </Form.Group>
         </Col>
       </Row>
