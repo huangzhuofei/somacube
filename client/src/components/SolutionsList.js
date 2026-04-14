@@ -6,7 +6,7 @@ import './SolutionsList.css';
 const SolutionsList = ({ solutions, loading, onDelete, onEdit }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [showImagesMap, setShowImagesMap] = useState({});
-  const itemsPerPage = 10;
+  const itemsPerPage = 20; // 改为每页显示20项
 
   const handleDelete = async (id) => {
     if (window.confirm('确定要删除这个解法吗？此操作不可恢复。')) {
@@ -60,19 +60,74 @@ const SolutionsList = ({ solutions, loading, onDelete, onEdit }) => {
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentItems = solutions.slice(indexOfFirstItem, indexOfLastItem);
 
-  // 生成分页项
-  const paginationItems = [];
-  for (let number = 1; number <= totalPages; number++) {
-    paginationItems.push(
-      <Pagination.Item
-        key={number}
-        active={number === currentPage}
-        onClick={() => setCurrentPage(number)}
-      >
-        {number}
-      </Pagination.Item>
-    );
-  }
+  // 生成分页项 - 优化手机端显示
+  const generatePaginationItems = () => {
+    const items = [];
+    const maxVisiblePages = window.innerWidth <= 576 ? 3 : 7; // 手机端显示3页，桌面端显示7页
+    
+    if (totalPages <= maxVisiblePages) {
+      // 如果总页数小于等于最大可见页数，显示所有页
+      for (let number = 1; number <= totalPages; number++) {
+        items.push(
+          <Pagination.Item
+            key={number}
+            active={number === currentPage}
+            onClick={() => setCurrentPage(number)}
+          >
+            {number}
+          </Pagination.Item>
+        );
+      }
+    } else {
+      // 复杂分页逻辑
+      const halfVisible = Math.floor(maxVisiblePages / 2);
+      let startPage = Math.max(1, currentPage - halfVisible);
+      let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+      
+      if (endPage - startPage + 1 < maxVisiblePages) {
+        startPage = Math.max(1, endPage - maxVisiblePages + 1);
+      }
+      
+      // 第一页
+      if (startPage > 1) {
+        items.push(
+          <Pagination.Item key={1} onClick={() => setCurrentPage(1)}>
+            1
+          </Pagination.Item>
+        );
+        if (startPage > 2) {
+          items.push(<Pagination.Ellipsis key="start-ellipsis" />);
+        }
+      }
+      
+      // 中间页
+      for (let number = startPage; number <= endPage; number++) {
+        items.push(
+          <Pagination.Item
+            key={number}
+            active={number === currentPage}
+            onClick={() => setCurrentPage(number)}
+          >
+            {number}
+          </Pagination.Item>
+        );
+      }
+      
+      // 最后一页
+      if (endPage < totalPages) {
+        if (endPage < totalPages - 1) {
+          items.push(<Pagination.Ellipsis key="end-ellipsis" />);
+        }
+        items.push(
+          <Pagination.Item key={totalPages} onClick={() => setCurrentPage(totalPages)}>
+            {totalPages}
+          </Pagination.Item>
+        );
+      }
+    }
+    
+    return items;
+  };
 
   return (
     <div className="solutions-list">
@@ -202,10 +257,10 @@ const SolutionsList = ({ solutions, loading, onDelete, onEdit }) => {
 
       {totalPages > 1 && (
         <div className="d-flex justify-content-center mt-4">
-          <Pagination>
+          <Pagination size="sm" className="pagination-responsive">
             <Pagination.First onClick={() => setCurrentPage(1)} disabled={currentPage === 1} />
             <Pagination.Prev onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1} />
-            {paginationItems}
+            {generatePaginationItems()}
             <Pagination.Next onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages} />
             <Pagination.Last onClick={() => setCurrentPage(totalPages)} disabled={currentPage === totalPages} />
           </Pagination>

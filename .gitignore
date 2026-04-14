@@ -1,1 +1,22 @@
-node_modules
+# Dependencies
+node_modules/
+
+# React production build
+client/build/
+
+# User-uploaded images (served at /uploads)
+uploads/
+
+# Local SQLite database (schema/scripts stay tracked under db/)
+db/*.db
+
+# Environment and logs
+.env
+.env.local
+.env.*.local
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db

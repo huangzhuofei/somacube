@@ -6,60 +6,6 @@ const getDbConnection = () => {
   return new sqlite3.Database(path.resolve(__dirname, 'somacube.db'));
 };
 
-// 获取最大显示序号
-const getMaxDisplayOrder = () => {
-  return new Promise((resolve, reject) => {
-    const db = getDbConnection();
-    db.get('SELECT MAX(display_order) as maxOrder FROM solutions', [], (err, row) => {
-      db.close();
-      if (err) {
-        reject(err);
-      } else {
-        resolve(row.maxOrder || 0);
-      }
-    });
-  });
-};
-
-// 重新排序所有解法
-const reorderSolutions = () => {
-  return new Promise((resolve, reject) => {
-    const db = getDbConnection();
-    db.serialize(() => {
-      db.run('BEGIN TRANSACTION');
-      
-      // 获取所有解法并按创建时间排序
-      db.all('SELECT id FROM solutions ORDER BY created_at ASC', [], (err, rows) => {
-        if (err) {
-          db.run('ROLLBACK');
-          db.close();
-          reject(err);
-          return;
-        }
-        
-        // 更新每个解法的显示序号
-        let order = 1;
-        const stmt = db.prepare('UPDATE solutions SET display_order = ? WHERE id = ?');
-        
-        rows.forEach(row => {
-          stmt.run(order++, row.id);
-        });
-        
-        stmt.finalize();
-        
-        db.run('COMMIT', err => {
-          db.close();
-          if (err) {
-            reject(err);
-          } else {
-            resolve();
-          }
-        });
-      });
-    });
-  });
-};
-
 // 添加新解法
 const addSolution = (solution) => {
   return new Promise((resolve, reject) => {

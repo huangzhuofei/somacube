@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Alert, Button, Modal } from 'react-bootstrap';
+import './App.css';
 import SolutionForm from './components/SolutionForm';
 import SolutionsList from './components/SolutionsList';
 import axios from 'axios';
